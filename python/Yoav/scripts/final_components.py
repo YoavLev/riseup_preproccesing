@@ -54,7 +54,7 @@ for k, sub in enumerate(subjects):
     comp = cfg.SPATIAL_FILTER_CHOICE[sub]
     raw = mne.io.read_raw(cfg.out_dir(sub) / f"{sub}_clean_raw.fif", preload=True)
     ica = mne.preprocessing.read_ica(cfg.out_dir(sub) / f"{sub}_visual_localizer_ica.fif")
-    mne.viz.plot_topomap(ica.get_components()[:, comp], ica.info, axes=ax_map, show=False, contours=0, sensors=True)
+    mne.viz.plot_topomap(ica.get_components()[:, comp], ica.info, axes=ax_map, show=False, contours=6, sensors=True)  # black contour lines, as in ica.plot_components
     directions(ax_map)
     ax_map.set_title(f"{sub}\nvisual localizer ICA, component {comp}", fontsize=9, pad=14)
     psd = ica.get_sources(raw).pick([f"ICA{comp:03d}"]).compute_psd(fmin=1, fmax=40, picks="all", n_fft=1000,

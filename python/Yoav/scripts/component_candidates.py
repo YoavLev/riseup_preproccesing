@@ -54,7 +54,7 @@ for sub, c in cand.groupby("subject"):
             continue
         r = c.iloc[k]
         comp = int(r["component"])
-        mne.viz.plot_topomap(ica.get_components()[:, comp], ica.info, axes=ax_map, show=False, contours=0)
+        mne.viz.plot_topomap(ica.get_components()[:, comp], ica.info, axes=ax_map, show=False, contours=6)  # black contour lines, as in ica.plot_components
         ax_map.set_title(f"#{k + 1}: ICA{comp:03d}\n{r['top3']}", fontsize=8)
         psd = ica.get_sources(raw).pick([f"ICA{comp:03d}"]).compute_psd(fmin=1, fmax=40, picks="all", n_fft=1000,
                                                                         reject_by_annotation=True)
