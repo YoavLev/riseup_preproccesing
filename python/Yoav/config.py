@@ -147,6 +147,10 @@ EXTRA_EXCLUDE = {
     "sub-033": [13],  # eye p = 0.98
     "sub-035": [20],  # eye p = 0.95
     "sub-036": [17],  # eye p = 0.92
+    # 2026-11-28, session04 (same rule; provisional, maps still to be checked by Yoav in 02_corrmap)
+    "sub-019": [24],  # eye p = 0.98, F7/F8 opposite signs (lateral)
+    "sub-020": [7],   # eye p = 0.88, Fp1/Fp2 same sign
+    "sub-021": [25],  # eye p = 0.84, F7/F8 opposite signs (lateral)
 }
 # Components CORRMAP found that are kept anyway, after visual review (false matches)
 # (Before 2026-11-24: sub-017 [16], matched the blink template but not a blink.)
@@ -160,6 +164,8 @@ EXTRA_KEEP = {
     "sub-012": [2, 13],  # brain 0.99 / 0.97; ICA002 is the most blink-like of these (Yoav to check)
     "sub-026": [8],   # brain 0.99 (frontal-midline maximum)
     "sub-029": [11],  # brain 1.00
+    # 2026-11-28, session04 (same rule; provisional, map still to be checked by Yoav)
+    "sub-023": [2],   # matched the blink template, but ICLabel brain 0.99, eye 0.00
 }
 
 # --- Analysis data (ana03_preprocessing.m) ---
