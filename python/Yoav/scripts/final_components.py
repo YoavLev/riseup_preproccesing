@@ -13,6 +13,7 @@ Usage (on UCloud, in riseup_preproccesing):
 """
 
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -57,7 +58,7 @@ for k, sub in enumerate(subjects):
     ica = mne.preprocessing.read_ica(cfg.out_dir(sub) / f"{sub}_visual_localizer_ica.fif")
     mne.viz.plot_topomap(ica.get_components()[:, comp], ica.info, axes=ax_map, show=False, contours=6, sensors=True)  # black contour lines, as in ica.plot_components
     directions(ax_map)
-    ax_map.set_title(f"{sub}\nvisual localizer ICA, component {comp}", fontsize=9, pad=14)
+    ax_map.set_title(f"{sub}, component {comp}", fontsize=9, pad=14)
     psd = ica.get_sources(localizer_raw(sub, raw)).pick([f"ICA{comp:03d}"]).compute_psd(fmin=1, fmax=40, picks="all", n_fft=1000,
                                                                     reject_by_annotation=True)
     f, p = psd.freqs, 10 * np.log10(psd.get_data()[0])
@@ -78,8 +79,8 @@ for k, sub in enumerate(subjects):
 note = "Spectra on the instruction video. Shaded: alpha band of the envelope; dashed: flank line (6-7 to 13-14 Hz). Maps seen from above, nose at the top."
 if excluded:
     note += "  Excluded (no clear occipital alpha component): " + ", ".join(excluded) + "."
-fig.suptitle(f"{SESSION}: chosen occipital alpha components", fontsize=12)
-fig.text(0.5, 0.005, note, ha="center", fontsize=8.5, color="0.3")
-fig.tight_layout(rect=(0, 0.02, 1, 0.98))
+fig.suptitle(f"{SESSION}: chosen occipital alpha components (visual localizer ICA)", fontsize=12)
+fig.text(0.5, 0.005, textwrap.fill(note, 140), ha="center", fontsize=8.5, color="0.3")
+fig.tight_layout(rect=(0, 0.05, 1, 0.98))
 fig.savefig(OUT / f"final_components_{SESSION}.png", dpi=120)
 print("saved", OUT / f"final_components_{SESSION}.png")
