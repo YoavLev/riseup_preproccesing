@@ -117,6 +117,15 @@ CORRMAP_TEMPLATES = {
         "eye_blink": ("sub-013", 0),    # eye p = 1.00, symmetric frontal map   [ana02: blink_set, blink_comp]
         "lateral_eye": ("sub-014", 1),  # eye p = 1.00, F7/F8 opposite signs    [ana02: eyemov_set, eyemov_comp]
     },
+    # 2026-11-28: ICLabel suggestions, same as on 2026-11-24/25 (the ICAs reproduced exactly)
+    "session02": {"eye_blink": ("sub-010", 0),   # eye p = 1.00
+                  "lateral_eye": ("sub-009", 2)},  # eye p = 1.00
+    "session04": {"eye_blink": ("sub-024", 0),   # eye p = 1.00
+                  "lateral_eye": ("sub-019", 1)},  # eye p = 1.00
+    "session05": {"eye_blink": ("sub-027", 0),   # eye p = 1.00
+                  "lateral_eye": ("sub-026", 1)},  # eye p = 1.00
+    "session06": {"eye_blink": ("sub-032", 0),   # eye p = 0.99
+                  "lateral_eye": ("sub-031", 2)},  # eye p = 1.00
 }
 CORRMAP_THRESHOLD = 0.8  # correlation threshold                         [ana02: 'th', '0.8']
 # Extra components to remove per participant after visual review (beyond what CORRMAP found).
