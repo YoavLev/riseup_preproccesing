@@ -87,6 +87,13 @@ After the choice is written into `SPATIAL_FILTER_CHOICE` (`{participant: compone
 
 `07_crqa_plots.R`: within-pair contrasts (teammates − opponents, teammates − solo, joint − surrogate), mixed models (lme4) and figures, in the same folder.
 
+## ROI alternative (branch `yoav/roi`)
+
+Instead of an ICA component, the alpha envelope of a channel ROI: the mean of the ROI channels of the clean data, then the same band-pass, Hilbert envelope and 25 Hz as `04` (`ROIS` in `config.py`: `roi_o` = O1+O2, main; `roi_op` = O1+O2+P7+P8, check). No one is excluded and nothing is chosen by eye. Run after `03_clean`:
+1. `scripts/roi_envelope.py <session> roi_o` (and `roi_op`): saves `<sub>_<roi>_alpha_envelope_raw.fif`;
+2. `RT_ENVELOPE=roi_o execute_notebooks.py 05_windows <session>`: windows in `derivatives/crqa/<session>_smooth1hz_5hz_roi_o/`;
+3. `RT_CRQA_SUFFIX=smooth1hz_5hz_roi_o Rscript 06_crqa.R <sessions>`, then `Rscript 07_crqa_plots.R final_smooth1hz_5hz_roi_o`.
+
 ## Order of work
 
 1. `01_ica` for every participant of a session (check bad channels and bad stretches).

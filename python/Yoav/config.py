@@ -213,6 +213,14 @@ SPATIAL_FILTER_CHOICE = {
     "sub-015": 6,   # 2.7 dB at 11.0 Hz, slope -0.84, posterior 0.68, brain 0.94 (O2-led; O1 interpolated)
     "sub-017": 0,   # 5.5 dB at 8.5 Hz, slope -1.13, posterior 0.55, brain 0.96
 }
+# Channel ROI instead of an ICA component (branch yoav/roi; supervisor, 2026-11-28: the components may also carry
+# motor activity). The envelope is taken from the mean of the ROI channels of the clean data (scripts/roi_envelope.py),
+# with the same band-pass, Hilbert envelope and 25 Hz as 04. The cap has no Oz/PO electrodes.
+ROIS = {
+    "roi_o": ["O1", "O2"],                # main ROI: the purest occipital sites, farthest from motor cortex
+    "roi_op": ["O1", "O2", "P7", "P8"],   # check: more signal, lateral occipito-parietal
+}
+ROI_MAIN = "roi_o"
 # Width of the band-pass slopes [Hz], both sides. MNE's default is wider (2 Hz at 8 Hz), which lets theta and beta
 # leak into the alpha envelope; with 1 Hz the -6 dB points are 7.5 and 12.5 Hz. The filter is then 3.3 s long, no
 # problem on the continuous data.
