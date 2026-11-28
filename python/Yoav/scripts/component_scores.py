@@ -8,8 +8,9 @@ Saves <OUT_ROOT>/component_scores/<session>_visual_ica.csv
 Per component. The spectrum is the component's time course on the clean data in the localizer window (the
 instruction video, start and length from <sub>_localizer_ica_info.csv of 04a; bad stretches left out): the data the
 ICA was fitted on, with nobody playing. Welch, 2 s windows (0.5 Hz resolution), 1-40 Hz.
-- alpha_db / alpha_hz: largest value above the 1/f background (dB) in ALPHA_BAND (8-12 Hz), and its frequency.
-  Background = straight line in log-log fitted on 2-7 Hz and 32-40 Hz.
+- alpha_db / alpha_hz: the alpha peak: largest value in ALPHA_BAND (8-12 Hz) above the flank line, and its
+  frequency. Flank line = straight line in log-log through the spectrum's mean in the ALPHA_FLANKS bands
+  (6-7 and 13-14 Hz), just below and above the band.
 - peak_inside: that maximum is a local maximum inside the band (higher than both neighbours), not at its edge.
 - slope_20_40: log-log slope of the spectrum from 20 to 40 Hz; brain is clearly negative (about -1 to -2),
   muscle is flat or rising (> about -0.5).
@@ -32,10 +33,14 @@ import config as cfg  # noqa: E402
 mne.set_log_level("error")
 
 
-def one_over_f_line(freqs, db):
-    """The 1/f background of a spectrum in dB: straight line in log-log fitted on 2-7 Hz and 32-40 Hz."""
-    fit = ((freqs >= 2) & (freqs <= 7)) | ((freqs >= 32) & (freqs <= 40))
-    return np.polyval(np.polyfit(np.log10(freqs[fit]), db[fit], 1), np.log10(freqs))
+def flank_line(freqs, db):
+    """Reference of the alpha peak, in dB: the straight line (log-log) through the spectrum's mean in the two
+    ALPHA_FLANKS bands just below and above the alpha band."""
+    (lo1, lo2), (hi1, hi2) = cfg.ALPHA_FLANKS
+    below, above = (freqs >= lo1) & (freqs <= lo2), (freqs >= hi1) & (freqs <= hi2)
+    x1, y1 = np.log10(freqs[below]).mean(), db[below].mean()
+    x2, y2 = np.log10(freqs[above]).mean(), db[above].mean()
+    return y1 + (y2 - y1) * (np.log10(freqs) - x1) / (x2 - x1)
 
 
 def localizer_raw(sub, raw):
@@ -76,7 +81,7 @@ def spectrum_numbers(sources):
     high = (freqs >= 20) & (freqs <= 40)
     rows = []
     for row in db:
-        above = row - one_over_f_line(freqs, row)
+        above = row - flank_line(freqs, row)
         i = band[np.argmax(above[band])]
         inside = band[0] < i < band[-1] and above[i] > above[i - 1] and above[i] > above[i + 1]
         rows.append({"alpha_db": above[i], "alpha_hz": freqs[i], "peak_inside": bool(inside),

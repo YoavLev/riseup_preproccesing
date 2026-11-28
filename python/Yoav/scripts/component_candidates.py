@@ -4,9 +4,10 @@ Input: the numbers of scripts/component_scores.py <session>, measured on the loc
 Rule (constants and reasons in config.py): a component is a candidate if its strongest electrode is occipital
 (OCCIPITAL: O1, O2), at least POSTERIOR_MIN_SHARE (35 %) of its map's squared weights lie in the posterior electrodes
 (POSTERIOR), its spectrum is brain-like (20-40 Hz slope below MAX_SLOPE_20_40, -0.5; muscle is flat) and it has an
-alpha peak at least MIN_ALPHA_DB (1 dB) above the 1/f background that is a local maximum inside the band. Candidates
+alpha peak at least MIN_ALPHA_DB (1.5 dB) above the flank line (6-7 to 13-14 Hz) that is a local maximum inside
+the band. Candidates
 are ranked by the alpha peak; rank 1 is the one used. The top N_SHOW are drawn (scalp map + localizer spectrum with
-the 1/f line and the alpha band). A participant without a candidate is listed at the end (excluded).
+the flank line and the alpha band). A participant without a candidate is listed at the end (excluded).
 
 Saves <OUT_ROOT>/spatial_filter_review/<session>/candidates_<sub>.png and candidates_<session>.csv.
 
@@ -26,7 +27,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config as cfg  # noqa: E402
-from component_scores import localizer_raw, one_over_f_line  # noqa: E402
+from component_scores import flank_line, localizer_raw  # noqa: E402
 
 mne.set_log_level("error")
 SESSION = sys.argv[1]
@@ -62,14 +63,15 @@ for sub, c in cand.groupby("subject"):
                                                                         reject_by_annotation=True)
         f, p = psd.freqs, 10 * np.log10(psd.get_data()[0])
         ax_psd.plot(f, p, color="k", lw=1)
-        ax_psd.plot(f, one_over_f_line(f, p), color="0.6", lw=1, ls="--")
+        near = (f >= 5) & (f <= 15)
+        ax_psd.plot(f[near], flank_line(f, p)[near], color="0.4", lw=1, ls="--")
         ax_psd.axvspan(*cfg.ALPHA_BAND, color="C0", alpha=0.15)
         ax_psd.set_title(f"alpha peak {r['alpha_db']:.1f} dB at {r['alpha_hz']:g} Hz; slope {r['slope_20_40']:.1f}",
                          fontsize=8)
         ax_psd.set_xlabel("Hz", fontsize=8)
         ax_psd.set_yticks([])
         ax_psd.tick_params(labelsize=7)
-    fig.suptitle(f"{sub}: occipital alpha candidates (visual localizer ICA); spectra on the instruction video, dashed = 1/f line",
+    fig.suptitle(f"{sub}: occipital alpha candidates (visual localizer ICA); spectra on the instruction video, dashed = flank line",
                  fontsize=11)
     fig.tight_layout()
     fig.savefig(OUT / f"candidates_{sub}.png", dpi=110)

@@ -3,7 +3,7 @@
 Two columns per participant (scalp map, spectrum), three participants per row. Each scalp map is seen from above
 with the nose at the top, and labelled with its directions (front, back, L, R). Spectrum: the component on the
 clean data in the localizer window (instruction video, bad stretches left out; as component_scores.py), with the
-1/f line and the alpha band shaded; the title gives the peak above the 1/f line. Participants without a choice are
+flank line (5-15 Hz) and the alpha band shaded; the title gives the peak above the flank line. Participants without a choice are
 listed at the bottom (excluded).
 
 Saves <OUT_ROOT>/spatial_filter_review/<session>/final_components_<session>.png
@@ -23,7 +23,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config as cfg  # noqa: E402
-from component_scores import localizer_raw, one_over_f_line  # noqa: E402
+from component_scores import flank_line, localizer_raw  # noqa: E402
 
 mne.set_log_level("error")
 SESSION = sys.argv[1]
@@ -61,20 +61,21 @@ for k, sub in enumerate(subjects):
     psd = ica.get_sources(localizer_raw(sub, raw)).pick([f"ICA{comp:03d}"]).compute_psd(fmin=1, fmax=40, picks="all", n_fft=1000,
                                                                     reject_by_annotation=True)
     f, p = psd.freqs, 10 * np.log10(psd.get_data()[0])
-    line = one_over_f_line(f, p)
+    line = flank_line(f, p)
     lo, hi = cfg.ALPHA_BAND
     inside = (f >= lo) & (f <= hi)
     i = np.argmax((p - line)[inside])
     ax_psd.plot(f, p, color="k", lw=1.2)
-    ax_psd.plot(f, line, color="0.6", lw=1, ls="--")
+    near = (f >= 5) & (f <= 15)
+    ax_psd.plot(f[near], line[near], color="0.4", lw=1, ls="--")
     ax_psd.axvspan(lo, hi, color="C0", alpha=0.15)
-    ax_psd.set_title(f"peak {(p - line)[inside][i]:.1f} dB above 1/f at {f[inside][i]:g} Hz", fontsize=8)
+    ax_psd.set_title(f"peak {(p - line)[inside][i]:.1f} dB above the flank line at {f[inside][i]:g} Hz", fontsize=8)
     ax_psd.set_xlabel("frequency (Hz)", fontsize=8)
     ax_psd.set_yticks([])
     ax_psd.tick_params(labelsize=7)
     for s in ("top", "right"):
         ax_psd.spines[s].set_visible(False)
-note = "Spectra on the instruction video. Shaded: alpha band of the envelope; dashed: 1/f background. Maps seen from above, nose at the top."
+note = "Spectra on the instruction video. Shaded: alpha band of the envelope; dashed: flank line (6-7 to 13-14 Hz). Maps seen from above, nose at the top."
 if excluded:
     note += "  Excluded (no clear occipital alpha component): " + ", ".join(excluded) + "."
 fig.suptitle(f"{SESSION}: chosen occipital alpha components", fontsize=12)

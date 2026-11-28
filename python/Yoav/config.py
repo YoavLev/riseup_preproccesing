@@ -195,15 +195,19 @@ LOCALIZER_MARGIN = 10.0  # s of data kept on each side while filtering (no filte
 #   - its strongest electrode is occipital (OCCIPITAL; the cap has no Oz),
 #   - at least POSTERIOR_MIN_SHARE of its map's squared weights lie in the posterior electrodes (POSTERIOR),
 #   - its localizer spectrum is brain-like: 20-40 Hz log-log slope below MAX_SLOPE_20_40 (muscle is flat or rising),
-#   - its localizer spectrum has an alpha peak at least MIN_ALPHA_DB above the 1/f background, and the peak is a
-#     local maximum inside ALPHA_BAND (not at its edge: an edge maximum means no peak in the band).
+#   - its localizer spectrum has an alpha peak: in ALPHA_BAND, at least MIN_ALPHA_DB above the straight line (log-log)
+#     joining the spectrum's mean in the two ALPHA_FLANKS bands just below and above the band, and that maximum is
+#     a local maximum inside the band (not at its edge). A broad hump over 4-20 Hz has no such peak.
 # Candidates are ranked by the alpha peak; the top candidate is used (SPATIAL_FILTER_CHOICE). A participant without
 # a candidate is excluded.
+# Explored on sessions 02-06 (2026-11-28): peak >= 1.5 dB with posterior share >= 0.5 keeps 13 of 30 participants
+# (13 pairs); 1.5 dB / 0.35: 15 (16 pairs); 2 dB / 0.5: 10 (8 pairs); the earlier 1/f-line rule: 19 (28 pairs).
 OCCIPITAL = ["O1", "O2"]
 POSTERIOR = ["O1", "O2", "P7", "P8", "P3", "P4", "Pz"]
-POSTERIOR_MIN_SHARE = 0.35
+POSTERIOR_MIN_SHARE = 0.5
 MAX_SLOPE_20_40 = -0.5
-MIN_ALPHA_DB = 1.0
+ALPHA_FLANKS = ((6, 7), (13, 14))  # Hz, the reference points of the alpha peak
+MIN_ALPHA_DB = 1.5
 
 # --- ICA as a spatial filter (04_spatial_filter) ---
 ALPHA_BAND = (8, 12)  # band of the envelope [Hz]
@@ -211,7 +215,7 @@ ALPHA_BAND = (8, 12)  # band of the envelope [Hz]
 # Envelopes are computed only for these; participants missing here are excluded (say why in a comment).
 SPATIAL_FILTER_CHOICE = {
     # 2026-11-28: the top candidate of component_candidates.py (rule above, localizer spectra) for every participant.
-    # Comment: alpha peak above 1/f (dB) at Hz, 20-40 Hz slope, posterior share, strongest electrodes, ICLabel.
+    # Comment: alpha peak above the flank line (dB) at Hz, 20-40 Hz slope, posterior share, strongest electrodes, ICLabel.
     # session02; no candidate, excluded: sub-010, sub-011
     "sub-007": 0,  # 1.9 dB at 8.5 Hz, slope -0.94, posterior 0.76, O1 O2 P7, brain 0.94
     "sub-008": 7,  # 8.6 dB at 10.5 Hz, slope -1.38, posterior 0.56, O2 CP5 C3, brain 0.56
