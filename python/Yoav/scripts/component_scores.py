@@ -7,7 +7,8 @@ Saves <OUT_ROOT>/component_scores/<session>_visual_ica.csv
 
 Per component (time course on the clean data, task time without breaks/bad stretches):
 - alpha_db / alpha_hz: largest peak above the 1/f background (dB) in ALPHA_BAND (8-12 Hz), and its frequency.
-  Background = straight line in log-log fitted on 2-7 Hz and 32-40 Hz.
+  Background = straight line in log-log fitted on 2-7 Hz and 14-20 Hz (not 32-40 Hz: muscle lifts that end and
+  hides alpha, and rising activity above 12 Hz then looks like a 12 Hz peak; changed 2026-11-28).
 - slope_20_40: log-log slope of the spectrum from 20 to 40 Hz; brain is clearly negative (about -1 to -2),
   muscle is flat or rising (> about -0.5).
 - posterior_share: share of the squared map weights in the posterior electrodes (POSTERIOR in config.py);
@@ -28,8 +29,8 @@ mne.set_log_level("error")
 
 
 def one_over_f_line(freqs, db):
-    """The 1/f background of a spectrum in dB: straight line in log-log fitted on 2-7 Hz and 32-40 Hz."""
-    fit = ((freqs >= 2) & (freqs <= 7)) | ((freqs >= 32) & (freqs <= 40))
+    """The 1/f background of a spectrum in dB: straight line in log-log fitted on 2-7 Hz and 14-20 Hz."""
+    fit = ((freqs >= 2) & (freqs <= 7)) | ((freqs >= 14) & (freqs <= 20))
     return np.polyval(np.polyfit(np.log10(freqs[fit]), db[fit], 1), np.log10(freqs))
 
 
