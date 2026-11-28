@@ -111,7 +111,12 @@ RANDOM_STATE = 97  # fixed seed so ICA gives the same result every run
 # component plots of all participants (01_ica saves them as PNG).
 # Note: MNE counts components from 0, EEGLAB from 1 (EEGLAB component 1 = MNE component 0).
 CORRMAP_TEMPLATES = {
-
+    # One set per session, from that session; suggested by scripts/suggest_corrmap_templates.py <session> (ICLabel),
+    # checked on the template plots in 02_corrmap. No heartbeat (no clear component), no muscle (supervisor, 2026-11-11).
+    "session03": {  # 2026-11-28: ICLabel suggestions, same as on 2026-11-24 (the ICAs reproduced exactly)
+        "eye_blink": ("sub-013", 0),    # eye p = 1.00, symmetric frontal map   [ana02: blink_set, blink_comp]
+        "lateral_eye": ("sub-014", 1),  # eye p = 1.00, F7/F8 opposite signs    [ana02: eyemov_set, eyemov_comp]
+    },
 }
 CORRMAP_THRESHOLD = 0.8  # correlation threshold                         [ana02: 'th', '0.8']
 # Extra components to remove per participant after visual review (beyond what CORRMAP found).
