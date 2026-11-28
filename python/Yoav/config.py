@@ -210,12 +210,32 @@ ALPHA_BAND = (8, 12)  # band of the envelope [Hz]
 # Chosen by eye from the candidate PNGs: {participant: component of the visual localizer ICA}, e.g. "sub-015": 6.
 # Envelopes are computed only for these; participants missing here are excluded (say why in a comment).
 SPATIAL_FILTER_CHOICE = {
-    # session03, 2026-11-28 (Yoav): the first candidate of component_candidates.py for each participant.
-    # No candidate, excluded: sub-016 (no alpha peak above 1/f), sub-018 (no alpha peak, muscle-like slopes).
-    "sub-013": 2,   # 1.1 dB at 10.5 Hz, slope -0.56, posterior 0.80, ICLabel other 0.71 (weak)
-    "sub-014": 0,   # 3.9 dB at 12.0 Hz (band edge), slope -2.42, posterior 0.65, brain 0.97
-    "sub-015": 6,   # 2.7 dB at 11.0 Hz, slope -0.84, posterior 0.68, brain 0.94 (O2-led; O1 interpolated)
-    "sub-017": 0,   # 5.5 dB at 8.5 Hz, slope -1.13, posterior 0.55, brain 0.96
+    # 2026-11-28: the top candidate of component_candidates.py (rule above, localizer spectra) for every participant.
+    # Comment: alpha peak above 1/f (dB) at Hz, 20-40 Hz slope, posterior share, strongest electrodes, ICLabel.
+    # session02; no candidate, excluded: sub-010, sub-011
+    "sub-007": 0,  # 1.9 dB at 8.5 Hz, slope -0.94, posterior 0.76, O1 O2 P7, brain 0.94
+    "sub-008": 7,  # 8.6 dB at 10.5 Hz, slope -1.38, posterior 0.56, O2 CP5 C3, brain 0.56
+    "sub-009": 4,  # 3.4 dB at 11.5 Hz, slope -2.07, posterior 0.37, O1 F4 P7, brain 0.86
+    "sub-012": 6,  # 2.1 dB at 11.5 Hz, slope -0.65, posterior 0.68, O1 P7 O2, brain 0.64
+    # session03; no candidate, excluded: sub-016, sub-018
+    "sub-013": 0,  # 3.0 dB at 10.0 Hz, slope -1.06, posterior 0.74, O2 O1 F4, brain 0.91
+    "sub-014": 0,  # 6.2 dB at 10.5 Hz, slope -2.56, posterior 0.65, O2 O1 Pz, brain 0.97
+    "sub-015": 6,  # 5.3 dB at 11.0 Hz, slope -1.04, posterior 0.68, O2 O1 CP2, brain 0.94
+    "sub-017": 4,  # 6.2 dB at 10.5 Hz, slope -2.04, posterior 0.46, O2 P8 O1, brain 0.95
+    # session04; no candidate, excluded: sub-019, sub-020, sub-024
+    "sub-021": 15, # 2.8 dB at 11.5 Hz, slope -0.85, posterior 0.77, O2 P7 O1, other 0.83
+    "sub-022": 2,  # 1.0 dB at 9.0 Hz, slope -0.55, posterior 0.79, O1 O2 P7, brain 0.91
+    "sub-023": 4,  # 4.7 dB at 11.5 Hz, slope -1.91, posterior 0.69, O2 P8 Pz, brain 0.73
+    # session05; no candidate, excluded: sub-025, sub-028, sub-029
+    "sub-026": 0,  # 4.2 dB at 8.5 Hz, slope -1.82, posterior 0.74, O2 O1 Pz, brain 0.93
+    "sub-027": 5,  # 3.8 dB at 10.0 Hz, slope -1.01, posterior 0.39, O1 F4 FC1, brain 0.63
+    "sub-030": 5,  # 5.4 dB at 11.5 Hz, slope -1.91, posterior 0.58, O2 P4 P8, brain 0.88
+    # session06; no candidate, excluded: sub-031
+    "sub-032": 4,  # 4.7 dB at 10.0 Hz, slope -0.72, posterior 0.68, O1 O2 C3, brain 0.96
+    "sub-033": 2,  # 3.5 dB at 10.0 Hz, slope -1.32, posterior 0.66, O2 O1 P8, brain 0.98
+    "sub-034": 4,  # 3.2 dB at 9.5 Hz, slope -1.38, posterior 0.57, O1 P7 CP6, brain 0.55
+    "sub-035": 0,  # 3.8 dB at 8.5 Hz, slope -0.86, posterior 0.81, O2 O1 P4, brain 0.87
+    "sub-036": 0,  # 1.7 dB at 9.5 Hz, slope -0.64, posterior 0.72, O2 O1 P8, brain 0.97
 }
 # Width of the band-pass slopes [Hz], both sides. MNE's default is wider (2 Hz at 8 Hz), which lets theta and beta
 # leak into the alpha envelope; with 1 Hz the -6 dB points are 7.5 and 12.5 Hz. The filter is then 3.3 s long, no
