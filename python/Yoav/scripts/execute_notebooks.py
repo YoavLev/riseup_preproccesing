@@ -36,8 +36,15 @@ sys.path.insert(0, str(HERE))
 import config as cfg  # noqa: E402
 
 
+def log_name(notebook):
+    """Log folder of a notebook: with RT_ENVELOPE set to an ROI (branch yoav/roi), e.g. 05_windows_roi_o, so ROI runs
+    do not overwrite the logs and status files of the component runs."""
+    envelope = os.environ.get("RT_ENVELOPE", "component")
+    return notebook if envelope == "component" else f"{notebook}_{envelope}"
+
+
 def status_dir(notebook):
-    return cfg.LOG_DIR / notebook / "status"
+    return cfg.LOG_DIR / log_name(notebook) / "status"
 
 
 def write_status(notebook, subject, **fields):
@@ -70,7 +77,7 @@ def force_static_plots(nb):
 def run(notebook, subject):
     nb = nbformat.read(HERE / f"{notebook}.ipynb", as_version=4)
     os.environ["RT_SUBJECT"] = subject  # the kernel inherits it
-    out = cfg.LOG_DIR / notebook / f"{notebook}_{subject}.ipynb"
+    out = cfg.LOG_DIR / log_name(notebook) / f"{notebook}_{subject}.ipynb"
     out.parent.mkdir(parents=True, exist_ok=True)
     sections = section_names(nb)
     code_cells = [i for i, c in enumerate(nb.cells) if c.cell_type == "code"]
