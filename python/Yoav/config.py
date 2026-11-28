@@ -72,11 +72,9 @@ BAD_CHANNEL_FLAT_UV = 1.0  # flat: robust amplitude below 1 µV (1-40 Hz)
 BAD_CHANNEL_CORR = 0.4  # uncorrelated: highest correlation with any other channel below 0.4 (as PREP) ...
 BAD_CHANNEL_CORR_FRACTION = 0.5  # ... in more than half of the 1 s windows (PREP: 1%; too strict for 27 electrodes)
 
-# Reference of the EEG channels, set in 01_ica after the bad channels are interpolated:
-#   None      = keep the recording reference (mastoids), as in the reference pipeline;
-#   "average" = common average reference (used, decided 2026-11-11; supervisor's request 2026-11-06).
+# Reference of the EEG channels, set in 01_ica after the bad channels are interpolated
 # The environment variable RT_REFERENCE overrides it.
-REFERENCE = os.environ.get("RT_REFERENCE") or "average"
+REFERENCE = "average"
 
 # --- Events (annotations from the dataset's events.tsv, read by rt_bids) ---
 CONDITIONS = ["motor_baseline", "individual", "joint"]  # trials to keep (motor baseline kept as a control)
@@ -113,33 +111,7 @@ RANDOM_STATE = 97  # fixed seed so ICA gives the same result every run
 # component plots of all participants (01_ica saves them as PNG).
 # Note: MNE counts components from 0, EEGLAB from 1 (EEGLAB component 1 = MNE component 0).
 CORRMAP_TEMPLATES = {
-    # One set per session (02_corrmap matches each session to its own templates).
-    # 2026-11-24: ICAs refitted with the dataset's bad channels (channels.tsv, Luke's update): component numbers changed.
-    # Chosen as before: suggested by scripts/suggest_corrmap_templates.py <session> (ICLabel), checked on the template
-    # plots in 02_corrmap, step 2. (Before 2026-11-24, session03: eye_blink sub-013 1, lateral_eye sub-014 1.)
-    # heartbeat: [ana02: heart_set, heart_comp]; left out so far (no clear heart component).
-    # muscle: not removed (supervisor, 2026-11-11): removing muscle components can also remove brain
-    #   signal. Muscle stays in the data: watch the beta band (central components, tap rate, EMG).
-    "session03": {  # 2026-11-24: ICLabel suggestions, maps checked by eye
-        "eye_blink": ("sub-013", 0),  # eye p = 1.00, symmetric frontal map   [ana02: blink_set, blink_comp]
-        "lateral_eye": ("sub-014", 1),  # eye p = 1.00, F7/F8 opposite signs    [ana02: eyemov_set, eyemov_comp]
-    },
-    "session04": {  # 2026-11-24: ICLabel suggestions, maps checked by eye
-        "eye_blink": ("sub-024", 0),  # eye p = 1.00, symmetric frontal map
-        "lateral_eye": ("sub-019", 1),  # eye p = 1.00, F7/F8 opposite signs
-    },
-    "session02": {  # 2026-11-25: ICLabel suggestions, maps checked by eye
-        "eye_blink": ("sub-010", 0),  # eye p = 1.00, symmetric frontal map
-        "lateral_eye": ("sub-009", 2),  # eye p = 1.00, F7/F8 opposite signs
-    },
-    "session05": {  # 2026-11-25: ICLabel suggestions, maps checked by eye
-        "eye_blink": ("sub-027", 0),  # eye p = 1.00, symmetric frontal map
-        "lateral_eye": ("sub-026", 1),  # eye p = 1.00, F7/F8 opposite signs
-    },
-    "session06": {  # 2026-11-25: ICLabel suggestions, maps checked by eye
-        "eye_blink": ("sub-032", 0),  # eye p = 0.99, symmetric frontal map
-        "lateral_eye": ("sub-031", 2),  # eye p = 1.00, F7/F8 opposite signs
-    },
+
 }
 CORRMAP_THRESHOLD = 0.8  # correlation threshold                         [ana02: 'th', '0.8']
 # Extra components to remove per participant after visual review (beyond what CORRMAP found).
