@@ -89,8 +89,8 @@ After the choice is written into `SPATIAL_FILTER_CHOICE` (`{participant: compone
 
 ## ROI alternative (branch `yoav/roi`)
 
-Instead of an ICA component, the alpha envelope of a channel ROI: the mean of the ROI channels of the clean data, then the same band-pass, Hilbert envelope and 25 Hz as `04` (`ROIS` in `config.py`: `roi_o` = O1+O2, main; `roi_op` = O1+O2+P7+P8, check). No one is excluded and nothing is chosen by eye. Run after `03_clean`:
-1. `scripts/roi_envelope.py <session> roi_o` (and `roi_op`): saves `<sub>_<roi>_alpha_envelope_raw.fif`;
+Instead of an ICA component, the alpha envelope of a channel ROI: the mean of the ROI channels of the clean data, then the same band-pass, Hilbert envelope and 25 Hz as `04` (`ROIS` in `config.py`: `roi_o` = O1+O2, main; `roi_op` = O1+O2+P7+P8, check; `roi_o_emg` = O1+O2 at 20-40 Hz, muscle control, `ROI_BANDS`). Spikes in an envelope (above 6 × its median, ±1 s) are replaced by a straight line and annotated `BAD_spike`. No one is excluded and nothing is chosen by eye. Run after `03_clean`:
+1. `scripts/roi_envelope.py <session> roi_o` (and `roi_op`, `roi_o_emg`): saves `<sub>_<roi>_envelope_raw.fif`;
 2. `RT_ENVELOPE=roi_o execute_notebooks.py 05_windows <session>`: windows in `derivatives/crqa/<session>_smooth1hz_5hz_roi_o/`;
 3. `RT_CRQA_SUFFIX=smooth1hz_5hz_roi_o Rscript 06_crqa.R <sessions>`, then `Rscript 07_crqa_plots.R final_smooth1hz_5hz_roi_o`.
 

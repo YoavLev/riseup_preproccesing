@@ -219,8 +219,21 @@ SPATIAL_FILTER_CHOICE = {
 ROIS = {
     "roi_o": ["O1", "O2"],                # main ROI: the purest occipital sites, farthest from motor cortex
     "roi_op": ["O1", "O2", "P7", "P8"],   # check: more signal, lateral occipito-parietal
+    "roi_o_emg": ["O1", "O2"],            # muscle control: the same sites, 20-40 Hz (ROI_BANDS)
 }
 ROI_MAIN = "roi_o"
+# Band of each ROI envelope; ROIs not listed use ALPHA_BAND. Muscle control (2026-11-28): neck/tapping EMG raises
+# 20-40 Hz power at O1/O2 during the game and partly leaks into 8-12 Hz. If the coupling of the 20-40 Hz envelope
+# does not differ between roles, muscle cannot explain a role difference in alpha coupling.
+ROI_BANDS = {"roi_o_emg": (20, 40)}
+# Spikes in an ROI envelope (2026-11-28): short artifacts at the ROI electrodes only (e.g. sub-021, 80-100 uV, ~30x
+# its median) that 01's BAD_amplitude misses (it uses the median over all electrodes). Envelope samples (25 Hz) above
+# SPIKE_X_MEDIAN x the participant's median envelope, widened by SPIKE_PAD_S on each side, are replaced by a straight
+# line between the good values around them and annotated BAD_spike (their share is in 05's bad_fraction).
+# Tested on roi_o, sessions 02-06: 6x marks a median of 0.7 % of the recording (max 2.4 %); median + 5 MAD marked
+# ~15 % (an envelope is skewed, so ordinary alpha bursts crossed it).
+SPIKE_X_MEDIAN = 6
+SPIKE_PAD_S = 1.0
 # Width of the band-pass slopes [Hz], both sides. MNE's default is wider (2 Hz at 8 Hz), which lets theta and beta
 # leak into the alpha envelope; with 1 Hz the -6 dB points are 7.5 and 12.5 Hz. The filter is then 3.3 s long, no
 # problem on the continuous data.
