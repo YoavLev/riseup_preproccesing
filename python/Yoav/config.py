@@ -191,6 +191,12 @@ ALPHA_BAND = (8, 12)  # band of the envelope [Hz]
 # Chosen by eye from the candidate PNGs: {participant: component of the visual localizer ICA}, e.g. "sub-015": 6.
 # Envelopes are computed only for these; participants missing here are excluded (say why in a comment).
 SPATIAL_FILTER_CHOICE = {
+    # session03, 2026-11-28 (Yoav): the first candidate of component_candidates.py for each participant.
+    # No candidate, excluded: sub-016 (no alpha peak above 1/f), sub-018 (no alpha peak, muscle-like slopes).
+    "sub-013": 2,   # 1.1 dB at 10.5 Hz, slope -0.56, posterior 0.80, ICLabel other 0.71 (weak)
+    "sub-014": 0,   # 3.9 dB at 12.0 Hz (band edge), slope -2.42, posterior 0.65, brain 0.97
+    "sub-015": 6,   # 2.7 dB at 11.0 Hz, slope -0.84, posterior 0.68, brain 0.94 (O2-led; O1 interpolated)
+    "sub-017": 0,   # 5.5 dB at 8.5 Hz, slope -1.13, posterior 0.55, brain 0.96
 }
 # Width of the band-pass slopes [Hz], both sides. MNE's default is wider (2 Hz at 8 Hz), which lets theta and beta
 # leak into the alpha envelope; with 1 Hz the -6 dB points are 7.5 and 12.5 Hz. The filter is then 3.3 s long, no
