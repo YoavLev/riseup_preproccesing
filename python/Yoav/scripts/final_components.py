@@ -2,8 +2,9 @@
 
 Two columns per participant (scalp map, spectrum), three participants per row. Each scalp map is seen from above
 with the nose at the top, and labelled with its directions (front, back, L, R). Spectrum: the component on the
-clean data (bad stretches left out), with the 1/f line (as component_scores.py) and the alpha band shaded; the
-title gives the peak above the 1/f line. Participants without a choice are listed at the bottom (excluded).
+clean data in the localizer window (instruction video, bad stretches left out; as component_scores.py), with the
+1/f line and the alpha band shaded; the title gives the peak above the 1/f line. Participants without a choice are
+listed at the bottom (excluded).
 
 Saves <OUT_ROOT>/spatial_filter_review/<session>/final_components_<session>.png
 
@@ -22,7 +23,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config as cfg  # noqa: E402
-from component_scores import one_over_f_line  # noqa: E402
+from component_scores import localizer_raw, one_over_f_line  # noqa: E402
 
 mne.set_log_level("error")
 SESSION = sys.argv[1]
@@ -57,7 +58,7 @@ for k, sub in enumerate(subjects):
     mne.viz.plot_topomap(ica.get_components()[:, comp], ica.info, axes=ax_map, show=False, contours=6, sensors=True)  # black contour lines, as in ica.plot_components
     directions(ax_map)
     ax_map.set_title(f"{sub}\nvisual localizer ICA, component {comp}", fontsize=9, pad=14)
-    psd = ica.get_sources(raw).pick([f"ICA{comp:03d}"]).compute_psd(fmin=1, fmax=40, picks="all", n_fft=1000,
+    psd = ica.get_sources(localizer_raw(sub, raw)).pick([f"ICA{comp:03d}"]).compute_psd(fmin=1, fmax=40, picks="all", n_fft=1000,
                                                                     reject_by_annotation=True)
     f, p = psd.freqs, 10 * np.log10(psd.get_data()[0])
     line = one_over_f_line(f, p)
@@ -73,7 +74,7 @@ for k, sub in enumerate(subjects):
     ax_psd.tick_params(labelsize=7)
     for s in ("top", "right"):
         ax_psd.spines[s].set_visible(False)
-note = "Shaded: alpha band of the envelope; dashed: 1/f background. Maps seen from above, nose at the top."
+note = "Spectra on the instruction video. Shaded: alpha band of the envelope; dashed: 1/f background. Maps seen from above, nose at the top."
 if excluded:
     note += "  Excluded (no clear occipital alpha component): " + ", ".join(excluded) + "."
 fig.suptitle(f"{SESSION}: chosen occipital alpha components", fontsize=12)

@@ -189,12 +189,16 @@ LOCALIZER_START_FALLBACK = r"^MARKER/code \d+ start \(instructions_video\)$"
 LOCALIZER_MARGIN = 10.0  # s of data kept on each side while filtering (no filter edge effects), then cut off
 
 # --- Choosing the occipital alpha component (scripts/component_scores.py, component_candidates.py) ---
-# Shortlist rule; the final choice is made by eye on the candidate PNGs. A component is a candidate if
+# Rule (2026-11-28). The spectrum is measured on the localizer window, the data the ICA was fitted on (instruction
+# video, nobody playing), not on the game: game-time EMG (tapping, neck) flattens the 20-40 Hz spectrum of many
+# occipital components. A component is a candidate if
 #   - its strongest electrode is occipital (OCCIPITAL; the cap has no Oz),
 #   - at least POSTERIOR_MIN_SHARE of its map's squared weights lie in the posterior electrodes (POSTERIOR),
-#   - its spectrum is brain-like: 20-40 Hz log-log slope below MAX_SLOPE_20_40 (muscle is flat or rising),
-#   - it has an alpha peak at least MIN_ALPHA_DB above the 1/f background;
-# candidates are ranked by the alpha peak. A participant without a candidate is excluded.
+#   - its localizer spectrum is brain-like: 20-40 Hz log-log slope below MAX_SLOPE_20_40 (muscle is flat or rising),
+#   - its localizer spectrum has an alpha peak at least MIN_ALPHA_DB above the 1/f background, and the peak is a
+#     local maximum inside ALPHA_BAND (not at its edge: an edge maximum means no peak in the band).
+# Candidates are ranked by the alpha peak; the top candidate is used (SPATIAL_FILTER_CHOICE). A participant without
+# a candidate is excluded.
 OCCIPITAL = ["O1", "O2"]
 POSTERIOR = ["O1", "O2", "P7", "P8", "P3", "P4", "Pz"]
 POSTERIOR_MIN_SHARE = 0.35
