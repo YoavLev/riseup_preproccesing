@@ -214,18 +214,29 @@ SPATIAL_FILTER_CHOICE = {
     "sub-017": 0,   # 5.5 dB at 8.5 Hz, slope -1.13, posterior 0.55, brain 0.96
 }
 # Channel ROI instead of an ICA component (branch yoav/roi; supervisor, 2026-11-28: the components may also carry
-# motor activity). The envelope is taken from the mean of the ROI channels of the clean data (scripts/roi_envelope.py),
-# with the same band-pass, Hilbert envelope and 25 Hz as 04. The cap has no Oz/PO electrodes.
+# motor activity). The envelope is computed on each ROI channel of the clean data and the envelopes are then averaged
+# (04b_roi_envelope.ipynb, 2026-11-29: averaging the raw channels first lets out-of-phase channels cancel), with the
+# same band-pass, Hilbert envelope and 25 Hz as 04.
+# Electrodes (decided 2026-11-29). Occipital: Poland et al. (2021, Sci Rep) used O1 O2 Oz POz PO3 PO4 PO7 PO8; the cap
+# has no Oz/POz/PO electrodes, so O1 O2 plus P7 P8 (one row above PO7/PO8). P3/P4/Pz are left out: they border the
+# motor ROIs' CP1/CP2. Motor: neither paper has a motor ROI; following Poland's left/right split (lateral electrodes
+# only, no midline, 3 per side), the hand-area electrode C3/C4 with its medial neighbours in front and behind.
+# FC5/CP5/FC6/CP6 are left out (face area, close to the temporalis muscle), Cz too (midline).
+# The earlier ROIs roi_o (O1 O2), roi_op (O1 O2 P7 P8) and roi_o_emg (2026-11-28) averaged the raw channels before
+# the envelope; their outputs on UCloud keep those names, so new names here keep the two methods apart.
 ROIS = {
-    "roi_o": ["O1", "O2"],                # main ROI: the purest occipital sites, farthest from motor cortex
-    "roi_op": ["O1", "O2", "P7", "P8"],   # check: more signal, lateral occipito-parietal
-    "roi_o_emg": ["O1", "O2"],            # muscle control: the same sites, 20-40 Hz (ROI_BANDS)
+    "roi_occ": ["O1", "O2", "P7", "P8"],    # occipital alpha (8-12 Hz), main ROI
+    "roi_mot_l": ["FC1", "C3", "CP1"],      # left motor cortex (right hand), beta (13-30 Hz)
+    "roi_mot_r": ["FC2", "C4", "CP2"],      # right motor cortex (left hand), beta (13-30 Hz)
+    "roi_occ_emg": ["O1", "O2", "P7", "P8"],  # muscle control: the occipital sites at 20-40 Hz
 }
-ROI_MAIN = "roi_o"
-# Band of each ROI envelope; ROIs not listed use ALPHA_BAND. Muscle control (2026-11-28): neck/tapping EMG raises
-# 20-40 Hz power at O1/O2 during the game and partly leaks into 8-12 Hz. If the coupling of the 20-40 Hz envelope
-# does not differ between roles, muscle cannot explain a role difference in alpha coupling.
-ROI_BANDS = {"roi_o_emg": (20, 40)}
+ROI_MAIN = "roi_occ"
+# Band of each ROI envelope; ROIs not listed use ALPHA_BAND. Motor: beta (decided 2026-11-29).
+# Muscle control (2026-11-28): neck/tapping EMG raises 20-40 Hz power at O1/O2 during the game and partly leaks into
+# 8-12 Hz. If the coupling of the 20-40 Hz envelope does not differ between roles, muscle cannot explain a role
+# difference in alpha coupling. (The motor beta band overlaps 20-40 Hz, so this control does not cover the motor ROIs.)
+BETA_BAND = (13, 30)
+ROI_BANDS = {"roi_mot_l": BETA_BAND, "roi_mot_r": BETA_BAND, "roi_occ_emg": (20, 40)}
 # Spikes in an ROI envelope (2026-11-28): short artifacts at the ROI electrodes only (e.g. sub-021, 80-100 uV, ~30x
 # its median) that 01's BAD_amplitude misses (it uses the median over all electrodes). Envelope samples (25 Hz) above
 # SPIKE_X_MEDIAN x the participant's median envelope, widened by SPIKE_PAD_S on each side, are replaced by a straight

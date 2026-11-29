@@ -89,10 +89,19 @@ After the choice is written into `SPATIAL_FILTER_CHOICE` (`{participant: compone
 
 ## ROI alternative (branch `yoav/roi`)
 
-Instead of an ICA component, the alpha envelope of a channel ROI: the mean of the ROI channels of the clean data, then the same band-pass, Hilbert envelope and 25 Hz as `04` (`ROIS` in `config.py`: `roi_o` = O1+O2, main; `roi_op` = O1+O2+P7+P8, check; `roi_o_emg` = O1+O2 at 20-40 Hz, muscle control, `ROI_BANDS`). Spikes in an envelope (above 6 × its median, ±1 s) are replaced by a straight line and annotated `BAD_spike`. No one is excluded and nothing is chosen by eye. Run after `03_clean`:
-1. `scripts/roi_envelope.py <session> roi_o` (and `roi_op`, `roi_o_emg`): saves `<sub>_<roi>_envelope_raw.fif`;
-2. `RT_ENVELOPE=roi_o execute_notebooks.py 05_windows <session>`: windows in `derivatives/crqa/<session>_smooth1hz_5hz_roi_o/`;
-3. `RT_CRQA_SUFFIX=smooth1hz_5hz_roi_o Rscript 06_crqa.R <sessions>`, then `Rscript 07_crqa_plots.R final_smooth1hz_5hz_roi_o`.
+Instead of an ICA component, the envelope of a channel ROI of the clean data: each ROI channel is band-pass filtered (same filter as `04`) and Hilbert-transformed on its own, the channel envelopes are averaged, and the mean is resampled to 25 Hz. Taking the envelope before averaging keeps out-of-phase channels from cancelling (2026-11-29; Poland et al. 2021; Falih et al. 2024). ROIs (`ROIS` and `ROI_BANDS` in `config.py`, decided 2026-11-29):
+
+| ROI | Electrodes | Band | Role |
+|---|---|---|---|
+| `roi_occ` | O1 O2 P7 P8 | alpha 8–12 Hz | main |
+| `roi_mot_l` | FC1 C3 CP1 | beta 13–30 Hz | left motor cortex (right hand) |
+| `roi_mot_r` | FC2 C4 CP2 | beta 13–30 Hz | right motor cortex (left hand) |
+| `roi_occ_emg` | O1 O2 P7 P8 | 20–40 Hz | muscle control for `roi_occ` |
+
+Spikes in an envelope (above 6 × its median, ±1 s) are replaced by a straight line and annotated `BAD_spike`. No one is excluded and nothing is chosen by eye. The earlier `roi_o`, `roi_op` and `roi_o_emg` (2026-11-28) averaged the raw channels first; their outputs keep those names. Run after `03_clean`:
+1. `execute_notebooks.py 04b_roi_envelope <session>` (per participant, all ROIs at once): saves `<sub>_<roi>_envelope_raw.fif`, a summary `<sub>_roi_envelopes.csv` (interpolated ROI electrodes, spike time) and a check figure in `roi_review/<session>/`;
+2. `RT_ENVELOPE=roi_occ execute_notebooks.py 05_windows <session>`: windows in `derivatives/crqa/<session>_smooth1hz_5hz_roi_occ/`;
+3. `RT_CRQA_SUFFIX=smooth1hz_5hz_roi_occ Rscript 06_crqa.R <sessions>`, then `Rscript 07_crqa_plots.R final_smooth1hz_5hz_roi_occ`.
 
 ## Order of work
 

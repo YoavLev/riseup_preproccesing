@@ -1,4 +1,4 @@
-"""Run a per-participant notebook (01_ica, 03_clean, 04a_localizer_ica or 04_spatial_filter) for every participant
+"""Run a per-participant notebook (01_ica, 03_clean, 04a_localizer_ica, 04_spatial_filter or 04b_roi_envelope) for every participant
 of a session, or a per-session notebook (02_corrmap, 05_windows) once, without opening it. Each run is saved, with its outputs, to
 <LOG_DIR>/<notebook>/<notebook>_<sub-NNN>.ipynb; the notebook in the repo stays without outputs.
 
@@ -37,7 +37,7 @@ import config as cfg  # noqa: E402
 
 
 def log_name(notebook):
-    """Log folder of a notebook: with RT_ENVELOPE set to an ROI (branch yoav/roi), e.g. 05_windows_roi_o, so ROI runs
+    """Log folder of a notebook: with RT_ENVELOPE set to an ROI (branch yoav/roi), e.g. 05_windows_roi_occ, so ROI runs
     do not overwrite the logs and status files of the component runs."""
     envelope = os.environ.get("RT_ENVELOPE", "component")
     return notebook if envelope == "component" else f"{notebook}_{envelope}"
