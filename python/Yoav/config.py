@@ -217,18 +217,20 @@ SPATIAL_FILTER_CHOICE = {
 # motor activity). The envelope is computed on each ROI channel of the clean data and the envelopes are then averaged
 # (04b_roi_envelope.ipynb, 2026-11-29: averaging the raw channels first lets out-of-phase channels cancel), with the
 # same band-pass, Hilbert envelope and 25 Hz as 04.
-# Electrodes (decided 2026-11-29). Occipital: Poland et al. (2021, Sci Rep) used O1 O2 Oz POz PO3 PO4 PO7 PO8; the cap
-# has no Oz/POz/PO electrodes, so O1 O2 plus P7 P8 (one row above PO7/PO8). P3/P4/Pz are left out: they border the
-# motor ROIs' CP1/CP2. Motor: neither paper has a motor ROI; following Poland's left/right split (lateral electrodes
-# only, no midline, 3 per side), the hand-area electrode C3/C4 with its medial neighbours in front and behind.
-# FC5/CP5/FC6/CP6 are left out (face area, close to the temporalis muscle), Cz too (midline).
+# Electrodes (decided 2026-11-29). Parieto-occipital: Poland et al. (2021, Sci Rep) used O1 O2 Oz POz PO3 PO4 PO7 PO8;
+# the cap has no Oz/POz/PO electrodes, so every parieto-occipital site it has: O1 O2, plus the P row one step above
+# the PO row (P7 P8 for PO7 PO8, P3 P4 Pz for PO3 PO4 POz). P3/P4/Pz are closer to the sensorimotor sites, so mu
+# (also 8-12 Hz) from tapping can leak in more than at O1/O2. Motor: neither paper has a motor ROI; following
+# Poland's left/right split (lateral electrodes only, no midline, 3 per side), the hand-area electrode C3/C4 with its
+# medial neighbours in front and behind. FC5/CP5/FC6/CP6 are left out (face area, close to the temporalis muscle),
+# Cz too (midline). Left and right motor stay separate ROIs (functionally distinct).
 # The earlier ROIs roi_o (O1 O2), roi_op (O1 O2 P7 P8) and roi_o_emg (2026-11-28) averaged the raw channels before
 # the envelope; their outputs on UCloud keep those names, so new names here keep the two methods apart.
 ROIS = {
-    "roi_occ": ["O1", "O2", "P7", "P8"],    # occipital alpha (8-12 Hz), main ROI
-    "roi_mot_l": ["FC1", "C3", "CP1"],      # left motor cortex (right hand), beta (13-30 Hz)
-    "roi_mot_r": ["FC2", "C4", "CP2"],      # right motor cortex (left hand), beta (13-30 Hz)
-    "roi_occ_emg": ["O1", "O2", "P7", "P8"],  # muscle control: the occipital sites at 20-40 Hz
+    "roi_occ": ["O1", "O2", "P3", "P4", "Pz", "P7", "P8"],      # parieto-occipital alpha (8-12 Hz), main ROI
+    "roi_mot_l": ["FC1", "C3", "CP1"],                           # left motor cortex (right hand), beta (13-30 Hz)
+    "roi_mot_r": ["FC2", "C4", "CP2"],                           # right motor cortex (left hand), beta (13-30 Hz)
+    "roi_occ_emg": ["O1", "O2", "P3", "P4", "Pz", "P7", "P8"],  # muscle control: the same sites at 20-40 Hz
 }
 ROI_MAIN = "roi_occ"
 # Band of each ROI envelope; ROIs not listed use ALPHA_BAND. Motor: beta (decided 2026-11-29).

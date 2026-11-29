@@ -93,10 +93,10 @@ Instead of an ICA component, the envelope of a channel ROI of the clean data: ea
 
 | ROI | Electrodes | Band | Role |
 |---|---|---|---|
-| `roi_occ` | O1 O2 P7 P8 | alpha 8–12 Hz | main |
+| `roi_occ` | O1 O2 P3 P4 Pz P7 P8 | alpha 8–12 Hz | parieto-occipital, main |
 | `roi_mot_l` | FC1 C3 CP1 | beta 13–30 Hz | left motor cortex (right hand) |
 | `roi_mot_r` | FC2 C4 CP2 | beta 13–30 Hz | right motor cortex (left hand) |
-| `roi_occ_emg` | O1 O2 P7 P8 | 20–40 Hz | muscle control for `roi_occ` |
+| `roi_occ_emg` | O1 O2 P3 P4 Pz P7 P8 | 20–40 Hz | muscle control for `roi_occ` |
 
 Spikes in an envelope (above 6 × its median, ±1 s) are replaced by a straight line and annotated `BAD_spike`. No one is excluded and nothing is chosen by eye. The earlier `roi_o`, `roi_op` and `roi_o_emg` (2026-11-28) averaged the raw channels first; their outputs keep those names. Run after `03_clean`:
 1. `execute_notebooks.py 04b_roi_envelope <session>` (per participant, all ROIs at once): saves `<sub>_<roi>_envelope_raw.fif`, a summary `<sub>_roi_envelopes.csv` (interpolated ROI electrodes, spike time) and a check figure in `roi_review/<session>/`;
