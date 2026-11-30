@@ -9,7 +9,7 @@ The ICA cleaning follows the **reference pipeline** the lab uses: Stropahl, Baue
 | `ana03_preprocessing.m` | `03_clean.ipynb` | per participant | Removes the components and filters the data |
 | — | `04a_localizer_ica.ipynb` | per participant | A separate ICA on the visual localizer (instruction video), fitted on the clean data; PNGs for choosing the occipital alpha component |
 | — | `04_spatial_filter.ipynb` | per participant | After the choice (`SPATIAL_FILTER_CHOICE`), the alpha envelope of the chosen localizer component at 25 Hz |
-| — | `05_windows.ipynb` | once per session | Smooths the envelopes (1 Hz) and downsamples them (5 Hz), then cuts every pair × trial window in session time (with the pair's role) |
+| — | `05_windows.ipynb` | once per session | Resamples the envelopes to 10 Hz (no smoothing), then cuts every pair × trial window in session time (with the pair's role) |
 | — | `06_crqa.R` + `07_crqa_plots.R` | once, all sessions | R's `crqa` package computes the recurrence measures with one set of settings; then the within-pair contrasts, mixed models and figures |
 
 - **Settings:** every constant is in `config.py`, with its name in the reference scripts in brackets (e.g. `[ana01: LP]`).
@@ -77,13 +77,13 @@ After the choice is written into `SPATIAL_FILTER_CHOICE` (`{participant: compone
 1. Loads the alpha envelope of every participant with a choice (checks that `04` used what `config.py` says); pairs = any two of them.
 2. Trials from `rt_bids.session_events` (session time); per pair and trial the window both were playing; role: `teammates` / `opponents` (same / different `team_id` in a joint trial), `solo`, `baseline`.
 3. Session time → envelope sample with `rt_bids.from_session_time` (drift and gaps corrected) minus the clean data's `first_samp`; not `crop_session` (it ignores `first_samp`). The share of bad time per window is recorded.
-4. Smooths each envelope (`CRQA_SMOOTH_HZ` = 1 Hz, zero-phase FIR) and downsamples it (`CRQA_SFREQ` = 5 Hz); saves `derivatives/crqa/<session>_smooth1hz_5hz/windows.csv` and `envelopes.csv`.
+4. Resamples each envelope to `CRQA_SFREQ` = 10 Hz (no smoothing: `CRQA_SMOOTH_HZ = None`); saves `derivatives/crqa/<session>_10hz/windows.csv` and `envelopes.csv`.
 
 `06_crqa.R` (R, `crqa` package; once per job `bash scripts/install_r.sh`, then `Rscript 06_crqa.R session02,session03,... [cores]`), all sessions together, one set of settings:
 1. z-scores each envelope per window; embedding m = 1 (no embedding, so the delay plays no role).
 2. One radius (per area; only `visual` now): the median over all windows of the 5 % quantile of the A–B distances (target ~5 % recurrence), fixed for all roles.
 3. Minimum line 0.4 s. Measures: `lagRR_2s` (recurrence within ±2 s of the same moment, primary), `RR` of the whole plot (control), DET, L, LAM; surrogate pairs (the same pair in another block, same trial number).
-4. Saves `derivatives/crqa/final_smooth1hz_5hz/` (`parameters.csv`, `windows.csv`, `results.csv`, `profiles.csv`).
+4. Saves `derivatives/crqa/final_<suffix>/` (`parameters.csv`, `windows.csv`, `results.csv`, `profiles.csv`).
 
 `07_crqa_plots.R`: within-pair contrasts (teammates − opponents, teammates − solo, joint − surrogate), mixed models (lme4) and figures, in the same folder.
 
@@ -100,8 +100,8 @@ Instead of an ICA component, the envelope of a channel ROI of the clean data: ea
 
 Spikes in an envelope (above 6 × its median, ±1 s) are replaced by a straight line and annotated `BAD_spike`. No one is excluded and nothing is chosen by eye. The earlier `roi_o`, `roi_op` and `roi_o_emg` (2026-11-28) averaged the raw channels first; their outputs keep those names. Run after `03_clean`:
 1. `execute_notebooks.py 04b_roi_envelope <session>` (per participant, all ROIs at once): saves `<sub>_<roi>_envelope_raw.fif`, a summary `<sub>_roi_envelopes.csv` (interpolated ROI electrodes, spike time) and a check figure in `roi_review/<session>/`;
-2. `RT_ENVELOPE=roi_occ execute_notebooks.py 05_windows <session>`: windows in `derivatives/crqa/<session>_smooth1hz_5hz_roi_occ/`;
-3. `RT_CRQA_SUFFIX=smooth1hz_5hz_roi_occ Rscript 06_crqa.R <sessions>`, then `Rscript 07_crqa_plots.R final_smooth1hz_5hz_roi_occ`.
+2. `RT_ENVELOPE=roi_occ execute_notebooks.py 05_windows <session>`: windows in `derivatives/crqa/<session>_10hz_roi_occ/`;
+3. `RT_CRQA_SUFFIX=10hz_roi_occ Rscript 06_crqa.R <sessions>`, then `Rscript 07_crqa_plots.R final_10hz_roi_occ`.
 
 ## Order of work
 

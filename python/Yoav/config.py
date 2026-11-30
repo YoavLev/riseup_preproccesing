@@ -126,6 +126,14 @@ CORRMAP_TEMPLATES = {
                   "lateral_eye": ("sub-026", 1)},  # eye p = 1.00
     "session06": {"eye_blink": ("sub-032", 0),   # eye p = 0.99
                   "lateral_eye": ("sub-031", 2)},  # eye p = 1.00
+    # 2026-11-30: ICLabel suggestions (same rule). Session01 is not used (data quality). No EEG in the dataset for
+    # sub-037 (session07), sub-045 and sub-047 (session08): behaviour only.
+    "session07": {"eye_blink": ("sub-041", 0),   # eye p = 0.99
+                  "lateral_eye": ("sub-040", 2)},  # eye p = 1.00
+    "session08": {"eye_blink": ("sub-043", 0),   # eye p = 0.99
+                  "lateral_eye": ("sub-043", 1)},  # eye p = 1.00
+    "session09": {"eye_blink": ("sub-051", 0),   # eye p = 1.00
+                  "lateral_eye": ("sub-050", 1)},  # eye p = 1.00
 }
 CORRMAP_THRESHOLD = 0.8  # correlation threshold                         [ana02: 'th', '0.8']
 # Extra components to remove per participant after visual review (beyond what CORRMAP found).
@@ -151,6 +159,22 @@ EXTRA_EXCLUDE = {
     "sub-019": [24],  # eye p = 0.98, F7/F8 opposite signs (lateral)
     "sub-020": [7],   # eye p = 0.88, Fp1/Fp2 same sign
     "sub-021": [25],  # eye p = 0.84, F7/F8 opposite signs (lateral)
+    # 2026-11-30, sessions 07-09 (same rule; provisional, maps checked by Claude in
+    # missed_eye_components_s07-09.png, still to be checked by Yoav). All frontal-pole maps.
+    # Kept (not removed), borderline: sub-049 ICA013 (eye p = 0.93; broad posterior weight, could carry occipital
+    # alpha) and sub-050 ICA007 (eye p = 0.81; frontal band over F3-Fz-F4, not frontal pole).
+    "sub-038": [18],  # eye p = 0.99
+    "sub-039": [6],   # eye p = 0.95
+    "sub-040": [24],  # eye p = 0.95
+    "sub-041": [19],  # eye p = 0.87
+    "sub-042": [18],  # eye p = 0.97
+    "sub-043": [15],  # eye p = 0.95
+    "sub-046": [13],  # eye p = 0.92
+    "sub-048": [22],  # eye p = 0.98
+    "sub-050": [5],   # eye p = 0.98
+    "sub-051": [20],  # eye p = 0.90
+    "sub-053": [12],  # eye p = 0.90
+    "sub-054": [12],  # eye p = 0.87
 }
 # Components CORRMAP found that are kept anyway, after visual review (false matches)
 # (Before 2026-11-24: sub-017 [16], matched the blink template but not a blink.)
@@ -261,19 +285,15 @@ ENVELOPE_SFREQ = 25
 # (the cRQA settings are at the top of 06_crqa.R)
 CRQA_ROOT = OUT_ROOT.parent / "crqa"
 # Smoothing of the envelopes before cRQA (05_windows): low-pass at this frequency [Hz], or None (no smoothing).
-# Zero-phase FIR filter with a Hamming window (MNE filter(), firwin design; slope half the cut-off).
-# A narrow band (alpha 8-12 Hz) gives an envelope with fast bumps of ~0.3-1 s (it "beats" at about the band's
-# width) that are unlikely to be shared between two people; a 1 Hz low-pass keeps only the slow ups and downs
-# (see 04, section 3b, panel 4). Applied to the whole 25 Hz envelope before the windows are cut (no edge effects).
-# With smoothing, the windows go to their own folder, derivatives/crqa/<session>_smooth<X>hz/, so both can be
-# compared. Not decided yet (2026-11-24: tried for the demo). The environment variable RT_SMOOTH_HZ overrides it
-# ("0" = no smoothing).
-# Decided 2026-11-25 (after the comparison of 0.5, 1 and 2 Hz): 1 Hz.
-CRQA_SMOOTH_HZ = 1.0
-# Sampling rate of the windows after the smoothing [Hz], or None (keep ENVELOPE_SFREQ, 25 Hz). After a low-pass at
-# f Hz (slope f/2: nothing left above 1.5 f), 5 f samples per second keep everything (Nyquist 2.5 f) and drop the
-# redundant samples: at 25 Hz a 1 Hz envelope barely changes from one sample to the next, so almost every recurrent
-# point lies on a diagonal line and %DET is ~98 % for any pair (demo, 2026-11-24). Rule used: 5 x CRQA_SMOOTH_HZ.
-# Output folder then: derivatives/crqa/<session>_smooth<X>hz_<Y>hz/. RT_CRQA_SFREQ overrides it.
-# Decided 2026-11-25: 5 Hz (with CRQA_SMOOTH_HZ = 1).
-CRQA_SFREQ = 5.0
+# Decided 2026-11-30: None. The ROI papers and the cRQA papers in notes/papers/ do not smooth the envelope, and a
+# 1 Hz low-pass removed the envelope's ups and downs within a second (alpha comes in bursts of a few hundred ms).
+# (Earlier: 1 Hz, decided 2026-11-25; results in derivatives/crqa/*smooth1hz_5hz*.) RT_SMOOTH_HZ overrides it
+# ("0" = none); smoothed windows go to their own folder, derivatives/crqa/<session>_smooth<X>hz.../.
+CRQA_SMOOTH_HZ = None
+# Sampling rate of the cRQA windows [Hz], or None (keep ENVELOPE_SFREQ, 25 Hz). Decided 2026-11-30: 10 Hz.
+# The alpha band (8-12 Hz) is 4 Hz wide, so its envelope barely changes faster than about 4-5 Hz; 10 Hz samples
+# (Nyquist 5 Hz) keep that. MNE's resample() removes what lies above 5 Hz first, so nothing aliases. cRQA's cost
+# grows with the square of the length: 3 000 points for a 300 s trial instead of 7 500 at 25 Hz.
+# (Beta 13-30 Hz is 17 Hz wide: its envelope does change faster than 5 Hz, so the motor ROIs lose part of it.)
+# Output folder: derivatives/crqa/<session>_<Y>hz/. RT_CRQA_SFREQ overrides it.
+CRQA_SFREQ = 10.0

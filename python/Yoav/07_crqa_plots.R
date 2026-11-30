@@ -10,10 +10,12 @@
 #   measure ~ role + block + (1|session) + (1|pair) + (1|participant_a) + (1|participant_b)
 #   role effect tested with a likelihood-ratio test against the model without role (ML fit).
 #
-# Usage: Rscript 07_crqa_plots.R [folder]   (default final_smooth1hz_5hz)
+# Usage: Rscript 07_crqa_plots.R [folder]   (default final_10hz_roi_occ_m4_s02-09: the main analysis)
 # Output: derivatives/crqa/<folder>/summary/  contrasts.png, contrasts_RR.png, roles.png, profile.png,
 #         sessions.png, crp_example_<area>.png, contrasts.csv, contrasts_per_pair.csv, models.csv, counts.csv,
 #         outliers.csv
+# Sensitivity check: RT_MAX_BAD=0.1 keeps only windows where neither person has more than 10 % bad time
+# (BAD_ annotations, e.g. BAD_spike stretches replaced by a straight line in 04b); output then in summary_maxbad0.1/.
 
 suppressMessages({
   library(crqa)
@@ -22,16 +24,22 @@ suppressMessages({
 })
 setDTthreads(1)
 args <- commandArgs(trailingOnly = TRUE)
-folder <- if (length(args) >= 1) args[1] else "final_smooth1hz_5hz"
+folder <- if (length(args) >= 1) args[1] else "final_10hz_roi_occ_m4_s02-09"
 root <- Sys.getenv("RT_CRQA_ROOT", "/work/YoavLevy#3923/derivatives/crqa")
 dir <- file.path(root, folder)
-out <- file.path(dir, "summary")
+max_bad <- as.numeric(Sys.getenv("RT_MAX_BAD", "NA"))   # NA: keep every window
+out <- file.path(dir, if (is.na(max_bad)) "summary" else paste0("summary_maxbad", max_bad))
 dir.create(out, showWarnings = FALSE)
 
 roles <- c("baseline", "solo", "teammates", "opponents", "surrogate")
 role_colour <- c(baseline = "#999999", solo = "#E69F00", teammates = "#0072B2", opponents = "#D55E00",
                  surrogate = "#555555")
 results <- fread(file.path(dir, "results.csv"))
+if (!is.na(max_bad)) {
+  dropped <- results[pmax(bad_fraction_a, bad_fraction_b) > max_bad, .N, by = role]
+  cat("windows with more than", 100 * max_bad, "% bad time, left out:\n"); print(dropped)
+  results <- results[pmax(bad_fraction_a, bad_fraction_b) <= max_bad]
+}
 params <- fread(file.path(dir, "parameters.csv"))
 sessions <- sort(unique(results$session))
 session_colour <- setNames(c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#999999",
@@ -170,11 +178,11 @@ dev.off()
 w <- fread(file.path(dir, "windows.csv"))
 for (ar in areas) {
   ex <- w[area == ar & role == "teammates"][order(session, pair, round, trial)][1]
-  e <- fread(file.path(root, paste0(ex$session, "_", sub("^final_", "", folder)), "envelopes.csv"))[window_id ==
-                                                                                                         ex$window_id]
+  suffix <- sub("(_m[0-9]+)?_s[0-9-]+$", "", sub("^final_", "", folder))   # window folders: without a run tag (_s02-09, _m4_s02-09)
+  e <- fread(file.path(root, paste0(ex$session, "_", suffix), "envelopes.csv"))[window_id == ex$window_id]
   xa <- as.numeric(scale(e$x_a)); xb <- as.numeric(scale(e$x_b))
   p <- params[area == ar]
-  r <- crqa(xa, xb, delay = 1, embed = 1, radius = p$radius, rescale = 0, normalize = 0, mindiagline = p$mindiagline,
+  r <- crqa(xa, xb, delay = p$delay, embed = p$embed, radius = p$radius, rescale = 0, normalize = 0, mindiagline = p$mindiagline,
             minvertline = p$mindiagline, tw = 0, whiteline = FALSE, recpt = FALSE, side = "both", method = "crqa",
             metric = "euclidean", datatype = "continuous")
   n <- min(nrow(r$RP), round(60 * p$fs))

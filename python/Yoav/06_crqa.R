@@ -1,24 +1,29 @@
 # 06_crqa.R: cRQA of all sessions with the settings decided on 2026-11-25 (after a parameter exploration).
 #
-# Input: the window folders of 05_windows with the decided smoothing (config.py: CRQA_SMOOTH_HZ = 1 Hz, zero-phase
-# FIR, then CRQA_SFREQ = 5 Hz): derivatives/crqa/<session>_smooth1hz_5hz/ (windows.csv, envelopes.csv).
+# Input: the window folders of 05_windows (config.py: no smoothing, CRQA_SFREQ = 10 Hz, decided 2026-11-30):
+# derivatives/crqa/<session>_10hz_<roi>/ (windows.csv, envelopes.csv). RT_CRQA_SUFFIX chooses the folders
+# (e.g. smooth1hz_5hz_roi_occ for the earlier 1 Hz / 5 Hz results).
 #
 # Settings (one set for every session, pair, role and window):
 #   - each envelope z-scored per window;
-#   - embedding m = 1 (no embedding): the false-nearest-neighbour share of the envelopes stayed at 80-90 % for every
-#     dimension (they behave like noise at this time scale), so no embedding dimension is supported by the data.
+#   - embedding m = 4, delay 5 samples (0.5 s) (decided 2026-11-30), chosen from the data as in Scheurich et al.
+#     (2019): scripts/embedding_check.R on 100 windows at 10 Hz: the average mutual information has its first minimum
+#     at 0.5 s; false nearest neighbours fall from 99 % (m = 1) to 17 % (m = 4) and stop falling. m = 1 is kept as a
+#     robustness check: RT_CRQA_EMBED=1 RT_CRQA_DELAY=1 with its own tag (results: final_10hz_<roi>_s02-09/).
+#     (An earlier fixed-distance FNN check gave 80-90 % for every dimension; it does not hold with nearest neighbours.)
+#     (Checked on the component envelopes with the earlier 1 Hz / 5 Hz settings; to recheck at 10 Hz.)
 #     With m = 1 the delay plays no role;
 #   - radius: one per area, the median over all real windows (all sessions, all roles) of the 5 % quantile of the
 #     distances between A's and B's values (target recurrence ~5 %, the upper end of the range of Coco et al., 2021);
 #     fixed, so recurrence can differ between roles;
-#   - minimum diagonal and vertical line: 0.4 s (2 samples at 5 Hz);
+#   - minimum diagonal and vertical line: 0.4 s (4 samples at 10 Hz);
 #   - primary measure: lagRR_2s = %REC within +-2 s of the same moment (diagonals |lag| <= 2 s). Control: RR, the
 #     recurrence rate of the whole plot (any lag), and DET.
 #   - surrogate pairs (joint trials): A's envelope in one joint trial with B's envelope in a joint trial of another
 #     block of the same session (same trial number), cut to the shorter. Same people, same task, not the same moment.
 #
 # Usage (on UCloud, after scripts/install_r.sh):  Rscript 06_crqa.R session02,session03,session04,session05,session06 [cores]
-# Output: derivatives/crqa/final_smooth1hz_5hz/  parameters.csv, windows.csv, results.csv, profiles.csv
+# Output: derivatives/crqa/final_<suffix>/  parameters.csv, windows.csv, results.csv, profiles.csv
 
 suppressMessages({
   library(crqa)
@@ -31,16 +36,16 @@ setDTthreads(1)   # data.table's OpenMP threads make forked mclapply() workers h
 args <- commandArgs(trailingOnly = TRUE)
 sessions <- strsplit(if (length(args) >= 1) args[1] else "session03,session04", ",")[[1]]
 cores <- if (length(args) >= 2) as.integer(args[2]) else 8
-suffix <- Sys.getenv("RT_CRQA_SUFFIX", "smooth1hz_5hz")
+suffix <- Sys.getenv("RT_CRQA_SUFFIX", "10hz_roi_occ")
 root <- Sys.getenv("RT_CRQA_ROOT", "/work/YoavLevy#3923/derivatives/crqa")
-out <- file.path(root, paste0("final_", suffix))
+out <- file.path(root, paste0("final_", suffix, Sys.getenv("RT_CRQA_TAG", "")))   # tag e.g. _s02-09: own folder
 dir.create(out, showWarnings = FALSE)
 RNGkind("L'Ecuyer-CMRG")
 set.seed(97)
 
 # --- Settings -------------------------------------------------------------------------------------------------
-embed <- 1
-delay <- 1            # no role with embed = 1
+embed <- as.integer(Sys.getenv("RT_CRQA_EMBED", "4"))   # embedding dimension m
+delay <- as.integer(Sys.getenv("RT_CRQA_DELAY", "5"))   # embedding delay [samples] (5 at 10 Hz = 0.5 s)
 target <- 5           # target recurrence rate [%] for the radius
 line_s <- 0.4         # minimum diagonal / vertical line [s]
 band_s <- 2           # lagRR: recurrence within +-2 s of the same moment
@@ -70,9 +75,19 @@ t0 <- Sys.time()
 elapsed <- function() sprintf("%.1f min", as.numeric(difftime(Sys.time(), t0, units = "mins")))
 
 # --- Radius per area: median over windows of the target quantile of |A - B| -----------------------------------
+# distances between A's and B's (embedded) states, as crqa compares them (Euclidean; with m = 1: |A - B|)
+distances <- function(xa, xb) {
+  n <- min(length(xa), length(xb)) - (embed - 1) * delay
+  d2 <- 0
+  for (k in seq_len(embed)) {
+    off <- (k - 1) * delay
+    d2 <- d2 + outer(xa[(1:n) + off], xb[(1:n) + off], "-")^2
+  }
+  sqrt(d2)
+}
 q <- unlist(mclapply(windows$uid, function(id) {
   w <- series[[id]]
-  quantile(abs(outer(w$x_a, w$x_b, "-")), target / 100, names = FALSE)
+  quantile(distances(w$x_a, w$x_b), target / 100, names = FALSE)
 }, mc.cores = cores))
 parameters <- windows[, .(radius = median(q[.I]), n_windows = .N), by = area]
 parameters[, `:=`(embed = embed, delay = delay, target = target, fs = fs, mindiagline = mindiagline,
